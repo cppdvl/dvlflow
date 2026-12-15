@@ -17,12 +17,25 @@ Placeholders used in this document:
 1. Tickets to work on follow the name format `{board}-{xyz}`.
 2. Go to the main clone of the repository that belongs to `{board}` (`{repo}`). Keep a mapping of board → repository in the project's own notes.
 3. Create a worktree at `{wt_root}/{board}-{xyz}/{xyz}`.
-4. Create a symbolic link and initialize submodules (if the repository uses them):
+4. Create a symbolic link:
 
    ```bash
    ln -s {wt_root}/{board}-{xyz}/{xyz} {wt_root}/{board}-{xyz}/src
-   cd {wt_root}/{board}-{xyz}/src && git submodule update --init --recursive
    ```
+
+   Then check whether the repository uses submodules, and initialize them only if it does. A repo uses submodules when it has a `.gitmodules` file at its root; `git submodule status` then lists them (a leading `-` means not initialized yet):
+
+   ```bash
+   cd {wt_root}/{board}-{xyz}/src
+   if [ -f .gitmodules ]; then
+     git submodule status
+     git submodule update --init --recursive
+   else
+     echo "No submodules: skipping submodule init"
+   fi
+   ```
+
+   Do not run `git submodule update` in a repo without `.gitmodules`; it does nothing useful and hides the fact that the step was not needed. Note in `rationale.html` (or in your report) whether submodules were initialized.
 
 5. Create a build folder (if the project is built out of source):
 
